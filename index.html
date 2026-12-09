@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Monkeys and the Cap Seller - AR Storybook</title>
+<script src="./lib/aframe.min.js"></script>
+<script src="./lib/mindar-image-aframe.prod.js"></script>
+<script src="./scenes.js"></script>
+<style>
+  body { margin: 0; overflow: hidden; font-family: system-ui, sans-serif; }
+  #hint { position: fixed; left: 0; right: 0; bottom: 18px; text-align: center; z-index: 10; pointer-events: none; }
+  #hint span { background: rgba(255,248,225,.92); color: #d84315; font-weight: 700; padding: 10px 18px; border-radius: 22px; border: 3px solid #ff8f00; font-size: 16px; }
+  #hint.hide { display: none; }
+</style>
+</head>
+<body>
+<div id="hint"><span id="hinttext">📖 Point the camera at a storybook page</span></div>
+
+<a-scene mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 1; filterMinCF: 0.0001; filterBeta: 0.01; warmupTolerance: 3; missTolerance: 8;"
+         color-space="sRGB" renderer="colorManagement: true, alpha: true"
+         vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+  <a-camera position="0 0 0" look-controls="enabled: false" cursor="rayOrigin: mouse; fuse: false"></a-camera>
+  <a-light type="ambient" intensity="0.9" color="#ffffff"></a-light>
+  <a-light type="directional" intensity="0.7" position="0.5 1 1"></a-light>
+  <!-- one target per page, in the same order as the .mind file (page 1 = targetIndex 0) -->
+  <a-entity mindar-image-target="targetIndex: 0"><a-entity class="stage" rotation="90 0 0"></a-entity></a-entity>
+  <a-entity mindar-image-target="targetIndex: 1"><a-entity class="stage" rotation="90 0 0"></a-entity></a-entity>
+  <a-entity mindar-image-target="targetIndex: 2"><a-entity class="stage" rotation="90 0 0"></a-entity></a-entity>
+  <a-entity mindar-image-target="targetIndex: 3"><a-entity class="stage" rotation="90 0 0"></a-entity></a-entity>
+  <a-entity mindar-image-target="targetIndex: 4"><a-entity class="stage" rotation="90 0 0"></a-entity></a-entity>
+  <a-entity mindar-image-target="targetIndex: 5"><a-entity class="stage" rotation="90 0 0"></a-entity></a-entity>
+  <a-entity mindar-image-target="targetIndex: 6"><a-entity class="stage" rotation="90 0 0"></a-entity></a-entity>
+  <a-entity mindar-image-target="targetIndex: 7"><a-entity class="stage" rotation="90 0 0"></a-entity></a-entity>
+  <a-entity mindar-image-target="targetIndex: 8"><a-entity class="stage" rotation="90 0 0"></a-entity></a-entity>
+  <a-entity mindar-image-target="targetIndex: 9"><a-entity class="stage" rotation="90 0 0"></a-entity></a-entity>
+</a-scene>
+
+<script>
+  // Build a page's 3D scene when its page is found; remove it when lost (keeps phones fast).
+  document.querySelectorAll('[mindar-image-target]').forEach((t, i) => {
+    const stage = t.querySelector('.stage');
+    t.addEventListener('targetFound', () => {
+      document.getElementById('hint').classList.add('hide');
+      if (!stage.firstChild) window.buildPage(i, stage);
+    });
+    t.addEventListener('targetLost', () => {
+      document.getElementById('hint').classList.remove('hide');
+      window.clearStage(stage);
+    });
+  });
+</script>
+</body>
+</html>
